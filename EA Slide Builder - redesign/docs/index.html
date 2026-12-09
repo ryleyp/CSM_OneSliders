@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'self'; child-src 'none';">
+  <meta name="referrer" content="no-referrer">
+  <title>EA Slide Builder Lite</title>
+  <link rel="stylesheet" href="assets/styles.css?v=20260917-layout2">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">EA Slide Builder Lite</p>
+      <h1>Browser-only EA slide builder</h1>
+      <p class="lede">A GitHub Pages-safe version for pasted tables, contract blanks, editable review, profiles, batch decks, local preview, local insights, and browser-generated PPTX files.</p>
+    </div>
+    <div class="security-pill">No backend · No customer uploads · No external calls</div>
+  </header>
+
+  <main>
+    <section class="security">
+      <h2>Security Mode</h2>
+      <p>This static page runs entirely in your browser. It has no server-side processing, no profile storage, no telemetry, and no third-party scripts. Refreshing the page clears the entered data.</p>
+      <p class="small">Customer data, profiles, and generated PPTX files are not uploaded to a server.</p>
+    </section>
+
+    <section class="controls" aria-label="Profiles and batch decks">
+      <div class="panel wide">
+        <h2>Account Profiles & Batch Decks</h2>
+        <div class="grid three profile-grid">
+          <label>Profile name<input id="profileName" placeholder="EA-15725_Sample_Customer"></label>
+          <div class="button-stack">
+            <button id="exportProfile" type="button">Export Profile JSON</button>
+            <label class="file-button">Import Profile JSON<input id="importProfile" type="file" accept="application/json"></label>
+          </div>
+          <div class="button-stack">
+            <label>Batch profile JSON files<input id="batchProfiles" type="file" accept="application/json" multiple></label>
+            <button id="downloadBatchPptx" type="button">Download Batch PPTX</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Data entry">
+      <div class="panel wide">
+        <h2>Contract Review Blanks</h2>
+        <p class="small">Enter the contract values directly from Exhibit A, the finite-license table, and the unlimited-bundle table. These blanks are what the preview and PPTX use.</p>
+        <div class="shot-review-grid">
+          <article class="shot-card contract-shot">
+            <div class="manual-fields">
+              <div class="manual-section">
+                <h3>Exhibit A blanks</h3>
+                <div class="grid two">
+                  <label>EA/EP Service ID<input id="serviceId" placeholder="EA-15725"></label>
+                  <label>Customer / Company<input id="customer" placeholder="RTX Corporation"></label>
+                  <label>Start / Effective Date<input id="startDate" placeholder="02-JAN-2026"></label>
+                  <label>EP Term<input id="epTerm" placeholder="3 years"></label>
+                  <label>EA End Date<input id="endDate" placeholder="01-JAN-2029"></label>
+                  <label>Phase<input id="phase" placeholder="Second Half"></label>
+                  <label>Contract Scope<input id="contractScope" placeholder="All NI software"></label>
+                  <label>Debug licenses
+                    <select id="debugLicenses">
+                      <option>No</option>
+                      <option>Yes</option>
+                    </select>
+                  </label>
+                </div>
+                <button id="recomputeDates" type="button">Recompute End Date & Phase</button>
+              </div>
+              <div class="manual-section">
+                <h3>Support & credits blanks</h3>
+                <div class="grid three">
+                  <label>Support tier<input id="supportTier" placeholder="Enterprise Support"></label>
+                  <label>Support scope<input id="supportScope" placeholder="All Users"></label>
+                  <label>FLEX credits purchased<input id="creditsPurchased" placeholder="20,000"></label>
+                  <label>Credits used<input id="creditsUsed" placeholder="7,500"></label>
+                  <label class="check"><input id="systemlinkSnow" type="checkbox"> SystemLink support (SNOW)</label>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="shot-card">
+            <div class="editable-table-block">
+              <div class="editor-toolbar">
+                <div>
+                  <h3>Finite license blanks</h3>
+                  <span>count · license type · license name</span>
+                </div>
+                <button id="addFiniteRow" type="button">Add Row</button>
+              </div>
+              <div id="finiteRows" class="row-editor finite-row-editor" aria-label="Finite license rows"></div>
+              <textarea id="finiteText" class="source-data" spellcheck="false" aria-hidden="true" tabindex="-1"></textarea>
+            </div>
+          </article>
+
+          <article class="shot-card">
+            <div class="editable-table-block">
+              <div class="editor-toolbar">
+                <div>
+                  <h3>Unlimited bundle blanks</h3>
+                  <span>One bundle name per line</span>
+                </div>
+                <button id="addBundleRow" type="button">Add Row</button>
+              </div>
+              <div id="bundleRows" class="row-editor bundle-row-editor" aria-label="Unlimited bundle rows"></div>
+              <textarea id="bundleText" class="source-data" spellcheck="false" aria-hidden="true" tabindex="-1"></textarea>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="panel wide">
+        <div class="panel-title">
+          <h2>Pasted Tables</h2>
+          <button id="loadExamples" type="button">Load Examples</button>
+        </div>
+        <div class="grid three">
+          <label>Machine Count
+            <span>Year · Quarter · Month · Machine Type · Distinct count, or Period · New · Existing</span>
+            <textarea id="machineText" spellcheck="false"></textarea>
+          </label>
+          <label>Locations
+            <span>Geo export, or Location · Count</span>
+            <label class="check"><input id="avoidLocationDoubleCount" type="checkbox" checked> Avoid product double-counting</label>
+            <textarea id="locationsText" spellcheck="false"></textarea>
+          </label>
+          <label>Usage Versions
+            <span>product_name · product_version · Distinct count</span>
+            <textarea id="versionsText" spellcheck="false"></textarea>
+          </label>
+        </div>
+        <div class="vlm-block">
+          <label class="check"><input id="includeVlm" type="checkbox"> Include VLM usage graph on the slide</label>
+          <label>VLM Usage (optional)
+            <span>Quarter · Usage Type · Distinct Clients — e.g. <code>2021 Q1 ⇥ Disconnected_Usage ⇥ 645</code>. Connected and disconnected usage types are charted as separate lines plus a combined total.</span>
+            <textarea id="vlmText" spellcheck="false"></textarea>
+          </label>
+        </div>
+        <div class="vlm-block">
+          <label class="check"><input id="includeSwCount" type="checkbox"> Include software usage by product on the slide</label>
+          <label>Software Usage by Product (optional)
+            <span>Month · Product · Distinct count of machine_id — e.g. <code>Jul-21 ⇥ LabVIEW ⇥ 287</code>. Each product is ranked by its peak month, and the products past the top few are counted on one line.</span>
+            <textarea id="swCountText" spellcheck="false"></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="generate" type="button">Generate Preview</button>
+      <button id="downloadPptx" type="button">Download PPTX</button>
+      <button id="printPage" type="button">Print / Save PDF</button>
+      <button id="clearAll" type="button">Clear Data</button>
+      <label class="check"><input id="includeInsights" type="checkbox" checked> Include CSM Insights slide</label>
+    </section>
+    <div id="appStatus" class="app-status" role="status" aria-live="polite"></div>
+
+    <section class="review" aria-live="polite">
+      <div id="warnings"></div>
+    </section>
+
+    <section id="previewArea" class="preview-area" aria-label="Generated preview">
+      <div class="slide" id="slidePreview"></div>
+      <aside class="insights">
+        <h2>CSM Insights</h2>
+        <div id="insights"></div>
+      </aside>
+    </section>
+  </main>
+
+  <footer>
+    <p>GitHub Pages Lite version. Source code only is hosted; entered data stays in this browser session.</p>
+  </footer>
+
+  <script src="assets/vendor/jszip.min.js?v=20260917-layout2"></script>
+  <script src="assets/vendor/pptxgen.bundle.js?v=20260917-layout2"></script>
+  <script src="assets/app.js?v=20260917-layout2"></script>
+</body>
+</html>
